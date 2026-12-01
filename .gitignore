@@ -1,0 +1,88 @@
+# =============================================================================
+# PRIVATE DATA - never commit
+# =============================================================================
+# Xbox 360 world saves supplied by the operator (contain XUIDs, gamertags,
+# world names and profile IDs).
+input-worlds/
+# Generated forensic reports (results.csv/json, internal-files.txt, provenance).
+output/
+# Upstream LegacyEditor checkout, recreated by setup.ps1. Never vendored in.
+vendor/
+
+# Any save/report placed loosely in the tree by mistake.
+*.bin
+results.csv
+results.json
+internal-files.txt
+upstream-provenance.txt
+*-results.csv
+*-results.json
+
+# =============================================================================
+# Build output
+# =============================================================================
+build/
+cmake-build-*/
+dist/
+*.egg-info/
+
+# =============================================================================
+# Binaries - this project ships no compiled artifacts; xcompress.dll comes from
+# the upstream checkout under vendor/ and is never committed.
+# =============================================================================
+*.dll
+*.exe
+*.so
+*.dylib
+*.pyd
+*.lib
+*.obj
+*.o
+
+# =============================================================================
+# Python
+# =============================================================================
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# =============================================================================
+# Editors / OS
+# =============================================================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Machine-local Claude Code settings (contains local paths, not project config).
+.claude/settings.local.json
+
+# =============================================================================
+# Data dumps
+# =============================================================================
+# CSV is only ever produced as report output in this project; nothing in the
+# source tree is a legitimate .csv.
+*.csv
+# JSON is NOT blanket-ignored: the workflow and any future tooling config must
+# stay committable. The report JSON is covered by output/ and results.json above.
+
+# Credentials and machine-local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.kdbx
+credentials.json
+secrets.json

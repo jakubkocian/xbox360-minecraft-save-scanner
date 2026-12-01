@@ -1,0 +1,62 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Windows / Python ${{ matrix.python-version }}
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.9', '3.12']
+
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          architecture: x64
+
+      - name: Report environment
+        run: |
+          python --version
+          git --version
+
+      # Fetches the pinned upstream LegacyEditor checkout into vendor/ and
+      # verifies the tag, commit, submodule commit and x64 xcompress.dll.
+      # vendor/ is git-ignored, so nothing fetched here is ever committed.
+      - name: Run setup.ps1 (fetch and verify pinned upstream)
+        run: .\setup.ps1
+
+      # The suite is fully offline and uses synthetic filenames and XUIDs.
+      # No world save, profile or generated report is required - private data
+      # never enters CI.
+      - name: Run test suite
+        run: .\run.ps1 -Test
+
+      - name: Verify no private data is present in the checkout
+        run: |
+          $bad = Get-ChildItem -Path . -Recurse -File -Force -ErrorAction SilentlyContinue |
+                 Where-Object { $_.FullName -notmatch '\\(\.git|vendor)\\' } |
+                 Where-Object { $_.Extension -in '.bin', '.csv', '.dll', '.exe' }
+          if ($bad) {
+            $bad | ForEach-Object { Write-Host "UNEXPECTED: $($_.FullName)" }
+            throw "Private-data or binary artefacts found in the repository checkout."
+          }
+          if (Test-Path .\input-worlds) { throw "input-worlds\ must never be committed." }
+          if (Test-Path .\output)       { throw "output\ must never be committed." }
+          Write-Host "OK - no saves, reports or binaries in the committed tree."
